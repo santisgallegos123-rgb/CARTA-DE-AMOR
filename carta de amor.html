@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Alguien Especial ❤️</title>
+
+<style>
+:root{
+    --rosa:#ff4d6d;
+}
+
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#fff0f5,#ffe4ec);
+    overflow:hidden;
+    height:100vh;
+}
+
+/* Contenedor */
+#corazones{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:0;
+}
+
+/* Corazón normal lluvia */
+.lluvia{
+    position:absolute;
+    font-size:20px;
+    color:var(--rosa);
+    animation:caer 4s linear forwards;
+}
+
+@keyframes caer{
+    from{ transform:translateY(-10vh); }
+    to{ transform:translateY(100vh); }
+}
+
+/* Corazones llenado perfecto */
+.grid-heart{
+    position:absolute;
+    font-size:22px;
+    color:var(--rosa);
+}
+
+/* Vaciar */
+@keyframes vaciar{
+    to{
+        transform:translateY(120vh);
+        opacity:0;
+    }
+}
+
+.vaciar{
+    animation:vaciar 2s forwards ease-in;
+}
+
+/* Pantallas */
+#pantalla-inicio,
+#pantalla-propuesta{
+    position:absolute;
+    width:100%;
+    text-align:center;
+    top:40%;
+    transform:translateY(-50%);
+    z-index:1;
+}
+
+#pantalla-propuesta{
+    display:none;
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.15);
+    max-width:600px;
+    left:50%;
+    transform:translate(-50%, -50%);
+}
+
+h1{ color:var(--rosa); }
+
+.btn{
+    background:var(--rosa);
+    color:white;
+    border:none;
+    padding:15px 35px;
+    font-size:1.1rem;
+    border-radius:50px;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+.frase{
+    font-style:italic;
+    margin-top:20px;
+    color:#555;
+    line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div id="corazones"></div>
+
+<div id="pantalla-inicio">
+    <h2 style="color:#d63384;">Tengo algo muy especial que decirte...</h2>
+    <button class="btn" onclick="iniciar()">Entrar 🌹</button>
+</div>
+
+<div id="pantalla-propuesta">
+    <h1>¿Quieres ser mi San Valentín? ❤️</h1>
+
+    <p class="frase">
+        “Si te quiero es porque sos mi amor, mi cómplice y todo,
+        y en la calle codo a codo somos mucho más que dos.”
+        <br><br>
+        — Mario Benedetti 💌
+    </p>
+
+    <div style="margin-top:25px;">
+        <button class="btn" onclick="aceptar()">SÍ </button>
+        <button class="btn" id="btnNo" onclick="rechazar()">NO </button>
+    </div>
+
+    <p id="respuestaFinal" style="margin-top:25px; font-weight:bold;"></p>
+</div>
+
+
+<script>
+
+function aceptar(){
+    const mensaje = document.getElementById("respuestaFinal");
+    mensaje.style.color = "#d63384";
+    mensaje.innerHTML = `
+        💖 Nos veremos el sábado 14 de febrero a las 4:00 de la tarde
+        para festejar juntos.<br><br>
+        Te amo muchísimo ❤️ <br><br>
+
+        <button onclick="confirmarWhatsApp()" style="
+            padding:10px 20px;
+            background:#25D366;
+            color:white;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            font-size:16px;">
+            Confirmar cita por WhatsApp 💬
+        </button>
+    `;
+}
+function confirmarWhatsApp(){
+
+    const numero = "524463251352"; 
+    // 👆 IMPORTANTE:
+    // Se pone 52 porque es México
+    // +52 446 325 1352 → 524463251352
+
+    const mensaje = encodeURIComponent(
+        "💖 Hola, confirmo nuestra cita el sábado 14 de febrero a las 4:00 PM ❤️ Estoy muy emocionada/o 💕"
+    );
+
+    const url = `https://wa.me/${numero}?text=${mensaje}`;
+
+    window.open(url, "_blank");
+}
+
+function rechazar(){
+    const btnNo = document.getElementById("btnNo");
+
+    btnNo.style.position = "relative";
+    btnNo.style.transition = "all 0.3s ease";
+    btnNo.innerHTML = "💥";
+
+    btnNo.animate([
+        { transform: "scale(1)" },
+        { transform: "scale(1.5)" },
+        { transform: "scale(0)" }
+    ], {
+        duration: 400,
+        easing: "ease-out"
+    });
+
+    setTimeout(()=>{
+        btnNo.remove();
+
+        const mensaje = document.getElementById("respuestaFinal");
+        mensaje.style.color = "red";
+        mensaje.innerHTML = "❌ Esta opción no es válida 😌";
+    },400);
+}
+
+
+
+const contenedor = document.getElementById("corazones");
+let lluviaInterval;
+
+/* Lluvia inicial */
+function crearLluvia(){
+    const heart = document.createElement("div");
+    heart.classList.add("lluvia");
+    heart.innerHTML="❤️";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(Math.random()*10+15)+"px";
+    contenedor.appendChild(heart);
+
+    setTimeout(()=>heart.remove(),4000);
+}
+
+lluviaInterval=setInterval(crearLluvia,120);
+
+/* Llenado PERFECTO sin espacios */
+function llenarPantallaPerfecta(){
+
+    clearInterval(lluviaInterval);
+
+    const size = 24; // tamaño corazón
+    const cols = Math.ceil(window.innerWidth / size);
+    const rows = Math.ceil(window.innerHeight / size);
+
+    let delay=0;
+
+    for(let y=0;y<rows;y++){
+        for(let x=0;x<cols;x++){
+
+            setTimeout(()=>{
+                const heart=document.createElement("div");
+                heart.classList.add("grid-heart");
+                heart.innerHTML="❤️";
+                heart.style.left=(x*size)+"px";
+                heart.style.top=(y*size)+"px";
+                contenedor.appendChild(heart);
+            },delay);
+
+            delay+=5; // efecto lluvia progresiva
+        }
+    }
+
+    setTimeout(()=>{
+        vaciar();
+    },delay+800);
+}
+
+/* Vaciar */
+function vaciar(){
+    const hearts=document.querySelectorAll(".grid-heart");
+
+    hearts.forEach((h,i)=>{
+        setTimeout(()=>{
+            h.classList.add("vaciar");
+        },i*2);
+    });
+
+    setTimeout(()=>{
+        contenedor.innerHTML="";
+        document.getElementById("pantalla-inicio").style.display="none";
+        document.getElementById("pantalla-propuesta").style.display="block";
+    },2500);
+}
+
+function iniciar(){
+    document.getElementById("pantalla-inicio").style.opacity="0";
+    llenarPantallaPerfecta();
+}
+</script>
+
+</body>
+</html>
